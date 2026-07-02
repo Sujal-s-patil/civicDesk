@@ -10,7 +10,7 @@ export async function insertCitizen(data) {
         if (error.code === "ER_DUP_ENTRY" || error.errno === 1062) {
             throw createError("User already exist", 409)
         }
-        throw err
+        throw error
     }
 }
 
