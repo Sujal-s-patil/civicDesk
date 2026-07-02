@@ -20,7 +20,7 @@ const registerSchema = z.object({
     post: z.string().trim().min(1, "post is required"),
     speciality: z.string().trim().min(1, "speciality is required").optional(),
     description: z.string().trim().min(1, "description is required").optional(),
-    gender: z.string().enum(["Male", "Female", "Other"]).default("Male"),
+    gender: z.enum(["Male", "Female", "Other"]).default("Male"),
     is_busy: z.boolean().default(false)
 }).strict()
 

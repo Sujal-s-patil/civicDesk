@@ -1,6 +1,6 @@
 import config from "../config/env.js";
 
-export function setAuthCookie(res, token) {
+export default function setAuthCookie(res, token) {
     res.cookie("token", token, {
         httpOnly: true,
         maxAge: 24 * 60 * 60 * 1000,
