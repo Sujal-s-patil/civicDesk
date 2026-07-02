@@ -7,7 +7,7 @@ const loginSchema = z.object({
 
 const registerSchema = z.object({
     police_id: z.string().trim().min(5, "police id is required"),
-    photo: z.string().trim().min(5, "photo is required").optional(),
+    photo: z.string().trim().min(5, "photo is required").nullable().optional(),
     aadhar_card: z.string().trim().length(12, "Aadhar card must be exactly 12 digits").regex(/^\d+$/, "Aadhar card must contain only digits"),
     password: z.string().trim().min(1, "password is required"),
     full_name: z.string().trim().min(5, "full name is required"),
@@ -16,7 +16,7 @@ const registerSchema = z.object({
     address: z.string().trim().min(5, "address is required"),
     city: z.string().trim().min(5, "city is required"),
     state: z.string().trim().min(5, " state is required"),
-    blood_group: z.string().trim().min(1, "blood group is required").optional(),
+    blood_group: z.string().trim().min(1, "blood group is required").nullable().optional(),
     post: z.string().trim().min(1, "post is required"),
     speciality: z.string().trim().min(1, "speciality is required").optional(),
     description: z.string().trim().min(1, "description is required").optional(),
