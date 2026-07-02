@@ -1,14 +1,13 @@
 services:
-  # MySQL Database
   database:
     image: mysql:8.4
     container_name: civic_desk_database
-    restart: always
+    restart: unless-stopped
     environment:
-      MYSQL_ROOT_PASSWORD: root_password
-      MYSQL_DATABASE: civic_desk
-      MYSQL_USER: civic_desk_user
-      MYSQL_PASSWORD: civic_desk_password
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
     ports:
       - "3306:3306"
     volumes:
@@ -17,22 +16,23 @@ services:
     networks:
       - civic_desk_network
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
-      timeout: 20s
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${MYSQL_ROOT_PASSWORD}"]
+      interval: 10s
+      timeout: 5s
       retries: 10
+      start_period: 30s
 
-  # Backend API
   backend:
     build:
       context: ./backend-main
       dockerfile: Dockerfile
     container_name: civic_desk_backend
-    restart: always
+    restart: unless-stopped
     environment:
-      HOST: database
-      USER: civic_desk_user
-      PASSWORD: civic_desk_password
-      DATABASE: civic_desk
+      DB_HOST: database
+      DB_USER: ${MYSQL_USER}
+      DB_PASSWORD: ${MYSQL_PASSWORD}
+      DB_NAME: ${MYSQL_DATABASE}
       PORT: 8000
     ports:
       - "8000:8000"
@@ -46,17 +46,15 @@ services:
     networks:
       - civic_desk_network
 
-  # Police Frontend
   frontend-police:
     build:
       context: ./frontend-police-main
       dockerfile: Dockerfile
     container_name: civic_desk_frontend_police
-    restart: always
+    restart: unless-stopped
     environment:
       - VITE_API_URL=http://localhost:8000
-      - PORT=3000
-      - WATCHPACK_POLLING=true
+      - CHOKIDAR_USEPOLLING=true
     ports:
       - "3002:3000"
     volumes:
@@ -69,17 +67,15 @@ services:
     stdin_open: true
     tty: true
 
-  # Public Frontend
   frontend-public:
     build:
       context: ./frontend-public-main
       dockerfile: Dockerfile
     container_name: civic_desk_frontend_public
-    restart: always
+    restart: unless-stopped
     environment:
       - VITE_API_URL=http://localhost:8000
-      - PORT=3001
-      - WATCHPACK_POLLING=true
+      - CHOKIDAR_USEPOLLING=true
     ports:
       - "3001:3001"
     volumes:
