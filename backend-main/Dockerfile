@@ -1,22 +1,19 @@
-# Backend Dockerfile
-FROM node:18-alpine
+# Backend Dockerfile (development)
+FROM node:22-alpine
 
 WORKDIR /app
 
-# Copy package files
+# Copy package files first (layer caching — only reinstalls on dependency change)
 COPY package*.json ./
 
-# Install dependencies
-RUN npm install
+# Reproducible install from lockfile
+RUN npm ci
 
 # Copy application files
 COPY . .
 
-# Create uploads directory
-RUN mkdir -p uploads
-
 # Expose backend port
-EXPOSE 5555
+EXPOSE 8000
 
-# Start the application with nodemon for hot reload
+# Start with nodemon for hot reload
 CMD ["npm", "run", "dev"]
