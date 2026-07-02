@@ -9,7 +9,7 @@ const envSchema = z.object({
     DB_HOST: z.string().min(5, "host name is required"),
     DB_USER: z.string().min(1, "user is required"),
     DB_PASSWORD: z.string().min(8, "password is required"),
-    DB_DATABASE: z.string().min(5, "database name is required"),
+    DB_NAME: z.string().min(5, "database name is required"),
     NODE_ENV: z.enum(["production", "testing", "development"]).default("development")
 })
 

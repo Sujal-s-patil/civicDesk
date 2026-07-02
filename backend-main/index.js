@@ -3,18 +3,18 @@ import cors from "cors";
 import path from "path";
 import { fileURLToPath } from "url";
 import config from "./config/env.js";
-
 import citizenRouter from "./routes/citizen.js";
 import criminalRouter from "./routes/criminal.js";
 import policeRouter from "./routes/police.js";
 import complaintRouter from "./routes/complaint.js";
+import { createError } from "./utils/createError.js"
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const app = express();
 
-const allowList = ["http://localhost:5173", "http://localhost:5174"];
+const allowList = ["http://localhost:3001", "http://localhost:3002"];
 
 // middleware
 app.use(cors({
@@ -24,7 +24,7 @@ app.use(cors({
     if (allowList.includes(origin)) {
       callback(null, true);
     } else {
-      callback(new Error("Not allowed by CORS"));
+      callback(createError("Not allowed by CORS", 403));
     }
   }
 }));
