@@ -1,6 +1,7 @@
 import express from "express";
 import cors from "cors";
 import path from "path";
+import cookieParser from "cookie-parser"
 import { fileURLToPath } from "url";
 import config from "./config/env.js";
 import citizenRouter from "./routes/citizen.js";
@@ -28,6 +29,8 @@ app.use(cors({
     }
   }
 }));
+
+app.use(cookieParser())
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 
