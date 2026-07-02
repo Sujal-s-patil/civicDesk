@@ -1,14 +1,13 @@
-import React, { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import UserNav from './UserNav';
-import '../css/FileComplaint.css';
-import { request } from '../utils/api.js';
+import { createComplaint, uploadComplaintEvidence } from '../api/publicApi.js';
+import ConfirmationModal from './common/ConfirmationModal.jsx';
 import ThemeToggle from './ThemeToggle.jsx';
 
 const FileComplaint = () => {
   const navigate = useNavigate();
   const [showBackConfirmation, setShowBackConfirmation] = useState(false);
-  const backConfirmationRef = useRef(null);
   const [complaintData, setComplaintData] = useState({
     crime_type: '',
     crime_description: '',
@@ -24,22 +23,6 @@ const FileComplaint = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [successMessage, setSuccessMessage] = useState('');
   const [validationErrors, setValidationErrors] = useState({});
-
-  useEffect(() => {
-    const handleClickOutside = (event) => {
-      if (backConfirmationRef.current && !backConfirmationRef.current.contains(event.target) && !event.target.closest('.back-dashboard-button')) {
-        setShowBackConfirmation(false);
-      }
-    };
-
-    if (showBackConfirmation) {
-      document.addEventListener('mousedown', handleClickOutside);
-    }
-
-    return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
-    };
-  }, [showBackConfirmation]);
 
   const showBackConfirmationPopup = () => {
     setShowBackConfirmation(true);
@@ -130,24 +113,14 @@ const FileComplaint = () => {
         crime_date: complaintData.crime_date,
       };
 
-      const response = await request('/complaint/create', {
-        method: 'POST',
-        body: payload,
-      });
+      const response = await createComplaint(payload);
 
       if (!response?.id) {
         throw new Error('Failed to file complaint. Please try again.');
       }
 
       if (files.length > 0) {
-        const formData = new FormData();
-        formData.append('complaint_id', String(response.id));
-        files.forEach((file) => formData.append('photos', file));
-
-        await request('/complaint/evidence', {
-          method: 'POST',
-          body: formData,
-        });
+        await uploadComplaintEvidence(response.id, files);
       }
 
       setSuccessMessage('Your complaint has been successfully filed!');
@@ -213,101 +186,84 @@ const FileComplaint = () => {
   ];
 
   return (
-    <>
+    <div className="min-h-screen bg-slate-100 px-4 py-8 text-slate-800 dark:bg-slate-950 dark:text-slate-100">
       <ThemeToggle />
       <UserNav />
-      <div className="form-container">
-        <h2>File a Complaint</h2>
-        <p className="form-description">
+      <div className="mx-auto mt-6 max-w-5xl rounded-2xl border border-slate-200 bg-white/80 p-8 shadow-2xl shadow-slate-200/70 backdrop-blur dark:border-slate-800 dark:bg-slate-900/80 dark:shadow-slate-950/40">
+        <h2 className="text-3xl font-semibold">File a Complaint</h2>
+        <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
           Please fill out the form below to file your complaint. All fields marked with an asterisk (*) are required.
         </p>
 
-        {successMessage && <div className="success-message">{successMessage}</div>}
-        {error && <p className="error-message">{error}</p>}
+        {successMessage && <div className="mt-6 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300">{successMessage}</div>}
+        {error && <p className="mt-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-600 dark:border-red-900 dark:bg-red-950/40 dark:text-red-300">{error}</p>}
 
-        <form onSubmit={handleSubmit}>
-          <div className="complaint-form">
+        <form onSubmit={handleSubmit} className="mt-6 space-y-5">
+          <div className="grid gap-5 md:grid-cols-2">
             {formInputs.map((input) => (
-              <div key={input.name} className="form-group">
-                <label htmlFor={input.name}>
-                  {input.label} <span className="required">*</span>
+              <div key={input.name} className="md:col-span-1">
+                <label htmlFor={input.name} className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">
+                  {input.label} <span className="text-red-500">*</span>
                 </label>
-                <div className="input-cell">
-                  {input.type === 'textarea' ? (
-                    <textarea
-                      name={input.name}
-                      value={complaintData[input.name] || ''}
-                      onChange={handleChange}
-                      required
-                      id={input.name}
-                      placeholder={input.placeholder}
-                      className={validationErrors[input.name] ? 'error' : ''}
-                    />
-                  ) : (
-                    <input
-                      type={input.type}
-                      name={input.name}
-                      value={complaintData[input.name] || ''}
-                      onChange={handleChange}
-                      required
-                      id={input.name}
-                      placeholder={input.placeholder}
-                      className={validationErrors[input.name] ? 'error' : ''}
-                    />
-                  )}
-                  {validationErrors[input.name] && <div className="field-error">{validationErrors[input.name]}</div>}
-                </div>
+                {input.type === 'textarea' ? (
+                  <textarea
+                    name={input.name}
+                    value={complaintData[input.name] || ''}
+                    onChange={handleChange}
+                    required
+                    id={input.name}
+                    placeholder={input.placeholder}
+                    className={`min-h-32 w-full rounded-xl border bg-slate-50 px-4 py-3 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-200 dark:bg-slate-800 dark:focus:ring-blue-900 ${validationErrors[input.name] ? 'border-red-400' : 'border-slate-300 dark:border-slate-700'}`}
+                  />
+                ) : (
+                  <input
+                    type={input.type}
+                    name={input.name}
+                    value={complaintData[input.name] || ''}
+                    onChange={handleChange}
+                    required
+                    id={input.name}
+                    placeholder={input.placeholder}
+                    className={`w-full rounded-xl border bg-slate-50 px-4 py-3 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-200 dark:bg-slate-800 dark:focus:ring-blue-900 ${validationErrors[input.name] ? 'border-red-400' : 'border-slate-300 dark:border-slate-700'}`}
+                  />
+                )}
+                {validationErrors[input.name] && <div className="mt-2 text-sm text-red-600 dark:text-red-400">{validationErrors[input.name]}</div>}
               </div>
             ))}
 
-            <div className="form-group">
-              <label htmlFor="file">Upload Proof (optional)</label>
-              <div className="input-cell">
-                <div className="file-upload-container">
-                  <label className="file-upload-label" htmlFor="file">
-                    <span>📁</span> Choose a file
-                  </label>
-                  <input type="file" name="file" onChange={handleChange} id="file" multiple />
-                  {fileName && <div className="file-name">Selected: {fileName}</div>}
-                </div>
+            <div className="md:col-span-2">
+              <label htmlFor="file" className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">
+                Upload Proof (optional)
+              </label>
+              <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-800">
+                <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200" htmlFor="file">
+                  <span>📁</span> Choose a file
+                </label>
+                <input type="file" name="file" onChange={handleChange} id="file" multiple className="sr-only" />
+                {fileName && <div className="mt-3 text-sm text-slate-600 dark:text-slate-300">Selected: {fileName}</div>}
               </div>
             </div>
           </div>
 
-          <div className="button-container">
-            <button type="button" className="back-dashboard-button" onClick={showBackConfirmationPopup}>
+          <div className="flex flex-col gap-3 pt-2 sm:flex-row">
+            <button type="button" data-back-trigger="true" className="rounded-xl border border-slate-300 px-4 py-3 font-semibold text-slate-700 transition hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800" onClick={showBackConfirmationPopup}>
               Back to Dashboard
             </button>
-            <button type="submit" disabled={isSubmitting} className="submit-button">
-              {isSubmitting ? (
-                <>
-                  <span className="spinner"></span> Submitting...
-                </>
-              ) : (
-                'Submit Complaint'
-              )}
+            <button type="submit" disabled={isSubmitting} className="rounded-xl bg-blue-600 px-4 py-3 font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-blue-400">
+              {isSubmitting ? 'Submitting...' : 'Submit Complaint'}
             </button>
           </div>
         </form>
 
-        {showBackConfirmation && (
-          <div className="complaint-back-overlay">
-            <div className="complaint-back-popup" ref={backConfirmationRef}>
-              <div className="complaint-back-header">
-                <h3>Confirm Navigation</h3>
-              </div>
-              <div className="complaint-back-content">
-                <p className="complaint-back-message">Your changes will not be saved. Are you sure you want to go back?</p>
-                <div className="complaint-back-buttons">
-                  <button className="complaint-back-btn cancel" onClick={cancelBack}>Cancel</button>
-                  <button className="complaint-back-btn confirm" onClick={confirmBack}>Go Back</button>
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
+        <ConfirmationModal
+          isOpen={showBackConfirmation}
+          onCancel={cancelBack}
+          onConfirm={confirmBack}
+          title="Confirm Navigation"
+          description="Your changes will not be saved. Are you sure you want to go back?"
+        />
       </div>
-    </>
+    </div>
   );
 };
 

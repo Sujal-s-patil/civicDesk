@@ -3,6 +3,7 @@ export function applyTheme(theme) {
     return;
   }
 
+  document.documentElement.classList.toggle('dark', theme === 'dark');
   document.body.classList.toggle('dark-theme', theme === 'dark');
   localStorage.setItem('theme', theme);
 }
