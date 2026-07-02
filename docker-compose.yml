@@ -1,21 +1,21 @@
 services:
   # MySQL Database
   database:
-    image: mysql:8.0
-    container_name: crms_database
+    image: mysql:8.4
+    container_name: civic_desk_database
     restart: always
     environment:
       MYSQL_ROOT_PASSWORD: root_password
-      MYSQL_DATABASE: sem_5_project
-      MYSQL_USER: crms_user
-      MYSQL_PASSWORD: crms_password
+      MYSQL_DATABASE: civic_desk
+      MYSQL_USER: civic_desk_user
+      MYSQL_PASSWORD: civic_desk_password
     ports:
       - "3306:3306"
     volumes:
       - mysql_data:/var/lib/mysql
-      - ./backend-main/all.sql:/docker-entrypoint-initdb.d/init.sql
+      - ./backend-main/db/schema.sql:/docker-entrypoint-initdb.d/init.sql
     networks:
-      - crms_network
+      - civic_desk_network
     healthcheck:
       test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
       timeout: 20s
@@ -26,16 +26,16 @@ services:
     build:
       context: ./backend-main
       dockerfile: Dockerfile
-    container_name: crms_backend
+    container_name: civic_desk_backend
     restart: always
     environment:
       HOST: database
-      USER: crms_user
-      PASSWORD: crms_password
-      DATABASE: sem_5_project
-      PORT: 5555
+      USER: civic_desk_user
+      PASSWORD: civic_desk_password
+      DATABASE: civic_desk
+      PORT: 8000
     ports:
-      - "5555:5555"
+      - "8000:8000"
     volumes:
       - ./backend-main:/app
       - /app/node_modules
@@ -44,17 +44,17 @@ services:
       database:
         condition: service_healthy
     networks:
-      - crms_network
+      - civic_desk_network
 
   # Police Frontend
   frontend-police:
     build:
       context: ./frontend-police-main
       dockerfile: Dockerfile
-    container_name: crms_frontend_police
+    container_name: civic_desk_frontend_police
     restart: always
     environment:
-      - REACT_APP_API_URL=http://localhost:5555
+      - VITE_API_URL=http://localhost:8000
       - PORT=3000
       - WATCHPACK_POLLING=true
     ports:
@@ -65,7 +65,7 @@ services:
     depends_on:
       - backend
     networks:
-      - crms_network
+      - civic_desk_network
     stdin_open: true
     tty: true
 
@@ -74,10 +74,10 @@ services:
     build:
       context: ./frontend-public-main
       dockerfile: Dockerfile
-    container_name: crms_frontend_public
+    container_name: civic_desk_frontend_public
     restart: always
     environment:
-      - REACT_APP_API_URL=http://localhost:5555
+      - VITE_API_URL=http://localhost:8000
       - PORT=3001
       - WATCHPACK_POLLING=true
     ports:
@@ -88,12 +88,12 @@ services:
     depends_on:
       - backend
     networks:
-      - crms_network
+      - civic_desk_network
     stdin_open: true
     tty: true
 
 networks:
-  crms_network:
+  civic_desk_network:
     driver: bridge
 
 volumes:
