@@ -3,7 +3,7 @@ import { createError } from "../utils/createError.js";
 
 export const verifyToken = (req, res, next) => {
   try {
-    const token = req.cookie?.token
+    const token = req.cookies?.token
     if (!token) {
       throw createError("Authentication token required", 401);
     }
