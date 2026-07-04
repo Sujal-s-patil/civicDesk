@@ -170,7 +170,7 @@ const Complaints = () => {
         )}
 
         {selectedComplaint && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 px-4" onClick={closePopup}>
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-white/55 px-4 backdrop-blur-sm dark:bg-slate-950/50" onClick={closePopup}>
             <div className="w-full max-w-4xl rounded-2xl border border-slate-200 bg-white p-6 shadow-xl dark:border-slate-700 dark:bg-slate-900" onClick={(e) => e.stopPropagation()}>
               <div className="mb-4 flex items-center justify-between">
                 <h3 className="text-xl font-semibold">Complaint Details</h3>
@@ -224,7 +224,7 @@ const Complaints = () => {
         )}
 
         {isProofPopupVisible && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 px-4" onClick={closeProofPopup}>
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-white/55 px-4 backdrop-blur-sm dark:bg-slate-950/50" onClick={closeProofPopup}>
             <div className="w-full max-w-4xl rounded-2xl border border-slate-200 bg-white p-6 shadow-xl dark:border-slate-700 dark:bg-slate-900" onClick={(e) => e.stopPropagation()}>
               <div className="mb-4 flex items-center justify-between">
                 <h3 className="text-xl font-semibold">Proof Files</h3>
