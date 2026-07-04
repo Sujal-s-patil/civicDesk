@@ -49,19 +49,31 @@ const UserNav = () => {
 
   useEffect(() => {
     const handleClickOutside = (event) => {
-      if (logoutConfirmationRef.current && !logoutConfirmationRef.current.contains(event.target) && !event.target.closest('[data-logout-trigger]')) {
-        setShowLogoutConfirmation(false);
+      if (
+        profilePopupRef.current &&
+        !profilePopupRef.current.contains(event.target) &&
+        !event.target.closest('[data-profile-trigger]')
+      ) {
+        setShowProfilePopup(false);
       }
     };
 
-    if (showLogoutConfirmation) {
+    const handleEscape = (event) => {
+      if (event.key === 'Escape') {
+        setShowProfilePopup(false);
+      }
+    };
+
+    if (showProfilePopup) {
       document.addEventListener('mousedown', handleClickOutside);
+      document.addEventListener('keydown', handleEscape);
     }
 
     return () => {
       document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleEscape);
     };
-  }, [showLogoutConfirmation]);
+  }, [showProfilePopup]);
 
   return (
     <div className="mx-auto flex max-w-6xl justify-end px-2">

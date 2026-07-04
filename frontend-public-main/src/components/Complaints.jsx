@@ -51,6 +51,29 @@ const Complaints = () => {
     })();
   }, []);
 
+  useEffect(() => {
+    const handleKeyDown = (event) => {
+      if (event.key !== 'Escape') {
+        return;
+      }
+
+      if (isProofPopupVisible) {
+        closeProofPopup();
+        return;
+      }
+
+      if (selectedComplaint) {
+        closePopup();
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isProofPopupVisible, selectedComplaint]);
+
   const getProofFileType = (fileLink) => {
     const fileExtension = fileLink.split('.').pop()?.toLowerCase() || '';
 
