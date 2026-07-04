@@ -5,9 +5,10 @@ import { citizenLogin, citizenRegister } from "../controllers/citizen.js"
 import validateSchema from "../middlewares/validateSchema.js"
 import { verifyToken, requireRole } from "../middlewares/auth.js"
 import { registerCitizenSchema, loginCitizenSchema } from "../schemas/citizenSchema.js"
+import { authLimiter } from "../middlewares/rateLimiter.js"
 
-citizenRouter.post("/register", validateSchema(registerCitizenSchema), citizenRegister);
-citizenRouter.post("/login", validateSchema(loginCitizenSchema), citizenLogin);
+citizenRouter.post("/register", authLimiter, validateSchema(registerCitizenSchema), citizenRegister);
+citizenRouter.post("/login", authLimiter, validateSchema(loginCitizenSchema), citizenLogin);
 citizenRouter.get("/profile", verifyToken, requireRole("citizen"), (req, res) => {
   res.status(200).json({ success: true, data: req.user });
 });

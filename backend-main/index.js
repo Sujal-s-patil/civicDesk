@@ -9,6 +9,7 @@ import criminalRouter from "./routes/criminal.js";
 import policeRouter from "./routes/police.js";
 import complaintRouter from "./routes/complaint.js";
 import { createError } from "./utils/createError.js"
+import { globalLimiter } from "./middlewares/rateLimiter.js"
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -33,6 +34,9 @@ app.use(cors({
 app.use(cookieParser())
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
+app.use("trust proxy", 1)
+
+app.use(globalLimiter)
 
 // Serve uploaded files (photos + evidence)
 app.use("/uploads", express.static(path.join(__dirname, "uploads")));

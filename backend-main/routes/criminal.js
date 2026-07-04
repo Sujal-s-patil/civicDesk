@@ -6,9 +6,10 @@ import { criminalCreateSchema, criminalSearchSchema } from "../schemas/criminalS
 
 const criminalRouter = express.Router();
 
-criminalRouter.post("/register", verifyToken, requireRole("police"), validateSchema(criminalCreateSchema), criminalRegister);
-criminalRouter.get("/records", verifyToken, requireRole("police"), criminalRecords);
-criminalRouter.post("/search", verifyToken, requireRole("police"), validateSchema(criminalSearchSchema), searchCriminals);
-criminalRouter.get("/:id", verifyToken, requireRole("police"), getCriminal);
+criminalRouter.use(verifyToken);
+criminalRouter.post("/register", requireRole("police"), validateSchema(criminalCreateSchema), criminalRegister);
+criminalRouter.get("/records", requireRole("police"), criminalRecords);
+criminalRouter.post("/search", requireRole("police"), validateSchema(criminalSearchSchema), searchCriminals);
+criminalRouter.get("/:id", requireRole("police"), getCriminal);
 
 export default criminalRouter;
