@@ -63,6 +63,8 @@ CREATE TABLE complaints (
     complainant_name    VARCHAR(100) NOT NULL,
     citizen_id          INT NOT NULL,
     crime_type          VARCHAR(50) NOT NULL,
+    reported_severity  ENUM('Low','Medium','High','Critical'),
+    assigned_severity  ENUM('Low','Medium','High','Critical')
     crime_description   TEXT NOT NULL,
     crime_location      VARCHAR(255),
     city                VARCHAR(50),

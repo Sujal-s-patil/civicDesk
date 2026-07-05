@@ -5,6 +5,8 @@ import { createComplaint, uploadComplaintEvidence } from '../api/publicApi.js';
 import ConfirmationModal from './common/ConfirmationModal.jsx';
 import ThemeToggle from './ThemeToggle.jsx';
 
+const SEVERITY_OPTIONS = ['Low', 'Medium', 'High', 'Critical'];
+
 const FileComplaint = () => {
   const navigate = useNavigate();
   const [showBackConfirmation, setShowBackConfirmation] = useState(false);
@@ -15,6 +17,7 @@ const FileComplaint = () => {
     city: '',
     state: '',
     crime_date: '',
+    reported_severity: '',
   });
 
   const [files, setFiles] = useState([]);
@@ -72,12 +75,19 @@ const FileComplaint = () => {
       }
     }
 
+    if (!complaintData.reported_severity) {
+      errors.reported_severity = 'Severity is required';
+    } else if (!SEVERITY_OPTIONS.includes(complaintData.reported_severity)) {
+      errors.reported_severity = 'Severity must be Low, Medium, High, or Critical';
+    }
+
     setValidationErrors(errors);
     return Object.keys(errors).length === 0;
   };
 
   const handleChange = (e) => {
     const { name, value, files: selectedFiles } = e.target;
+
     if (name === 'file') {
       setFiles(Array.from(selectedFiles || []));
       setFileName(selectedFiles?.length > 0 ? `${selectedFiles.length} files selected` : '');
@@ -111,6 +121,7 @@ const FileComplaint = () => {
         city: complaintData.city,
         state: complaintData.state,
         crime_date: complaintData.crime_date,
+        reported_severity: complaintData.reported_severity,
       };
 
       const response = await createComplaint(payload);
@@ -131,6 +142,7 @@ const FileComplaint = () => {
         city: '',
         state: '',
         crime_date: '',
+        reported_severity: '',
       });
       setFiles([]);
       setFileName('');
@@ -178,6 +190,13 @@ const FileComplaint = () => {
       placeholder: 'Enter state name',
     },
     {
+      label: 'Severity',
+      name: 'reported_severity',
+      type: 'select',
+      options: SEVERITY_OPTIONS,
+      placeholder: 'Select severity',
+    },
+    {
       label: 'Crime Date',
       name: 'crime_date',
       type: 'date',
@@ -195,8 +214,8 @@ const FileComplaint = () => {
           Please fill out the form below to file your complaint. All fields marked with an asterisk (*) are required.
         </p>
 
-        {successMessage && <div className="mt-6 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300">{successMessage}</div>}
-        {error && <p className="mt-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-600 dark:border-red-900 dark:bg-red-950/40 dark:text-red-300">{error}</p>}
+        {successMessage && (<div className="mt-6 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300">{successMessage}</div>)}
+        {error && (<p className="mt-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-600 dark:border-red-900 dark:bg-red-950/40 dark:text-red-300">{error}</p>)}
 
         <form onSubmit={handleSubmit} className="mt-6 space-y-5">
           <div className="grid gap-5 md:grid-cols-2">
@@ -205,6 +224,7 @@ const FileComplaint = () => {
                 <label htmlFor={input.name} className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">
                   {input.label} <span className="text-red-500">*</span>
                 </label>
+
                 {input.type === 'textarea' ? (
                   <textarea
                     name={input.name}
@@ -213,8 +233,28 @@ const FileComplaint = () => {
                     required
                     id={input.name}
                     placeholder={input.placeholder}
-                    className={`min-h-32 w-full rounded-xl border bg-slate-50 px-4 py-3 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-200 dark:bg-slate-800 dark:focus:ring-blue-900 ${validationErrors[input.name] ? 'border-red-400' : 'border-slate-300 dark:border-slate-700'}`}
+                    className={`min-h-32 w-full rounded-xl border bg-slate-50 px-4 py-3 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-200 dark:bg-slate-800 dark:focus:ring-blue-900 ${validationErrors[input.name] ? 'border-red-400' : 'border-slate-300 dark:border-slate-700'
+                      }`}
                   />
+                ) : input.type === 'select' ? (
+                  <select
+                    name={input.name}
+                    value={complaintData[input.name] || ''}
+                    onChange={handleChange}
+                    required
+                    id={input.name}
+                    className={`w-full rounded-xl border bg-slate-50 px-4 py-3 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-200 dark:bg-slate-800 dark:focus:ring-blue-900 ${validationErrors[input.name] ? 'border-red-400' : 'border-slate-300 dark:border-slate-700'
+                      }`}
+                  >
+                    <option value="" disabled>
+                      {input.placeholder}
+                    </option>
+                    {input.options.map((option) => (
+                      <option key={option} value={option}>
+                        {option}
+                      </option>
+                    ))}
+                  </select>
                 ) : (
                   <input
                     type={input.type}
@@ -224,10 +264,16 @@ const FileComplaint = () => {
                     required
                     id={input.name}
                     placeholder={input.placeholder}
-                    className={`w-full rounded-xl border bg-slate-50 px-4 py-3 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-200 dark:bg-slate-800 dark:focus:ring-blue-900 ${validationErrors[input.name] ? 'border-red-400' : 'border-slate-300 dark:border-slate-700'}`}
+                    className={`w-full rounded-xl border bg-slate-50 px-4 py-3 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-200 dark:bg-slate-800 dark:focus:ring-blue-900 ${validationErrors[input.name] ? 'border-red-400' : 'border-slate-300 dark:border-slate-700'
+                      }`}
                   />
                 )}
-                {validationErrors[input.name] && <div className="mt-2 text-sm text-red-600 dark:text-red-400">{validationErrors[input.name]}</div>}
+
+                {validationErrors[input.name] && (
+                  <div className="mt-2 text-sm text-red-600 dark:text-red-400">
+                    {validationErrors[input.name]}
+                  </div>
+                )}
               </div>
             ))}
 
@@ -236,7 +282,10 @@ const FileComplaint = () => {
                 Upload Proof (optional)
               </label>
               <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-800">
-                <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200" htmlFor="file">
+                <label
+                  className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+                  htmlFor="file"
+                >
                   <span>📁</span> Choose a file
                 </label>
                 <input type="file" name="file" onChange={handleChange} id="file" multiple className="sr-only" />
@@ -246,10 +295,19 @@ const FileComplaint = () => {
           </div>
 
           <div className="flex flex-col gap-3 pt-2 sm:flex-row">
-            <button type="button" data-back-trigger="true" className="rounded-xl border border-slate-300 px-4 py-3 font-semibold text-slate-700 transition hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800" onClick={showBackConfirmationPopup}>
+            <button
+              type="button"
+              data-back-trigger="true"
+              className="rounded-xl border border-slate-300 px-4 py-3 font-semibold text-slate-700 transition hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+              onClick={showBackConfirmationPopup}
+            >
               Back to Dashboard
             </button>
-            <button type="submit" disabled={isSubmitting} className="rounded-xl bg-blue-600 px-4 py-3 font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-blue-400">
+            <button
+              type="submit"
+              disabled={isSubmitting}
+              className="rounded-xl bg-blue-600 px-4 py-3 font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-blue-400"
+            >
               {isSubmitting ? 'Submitting...' : 'Submit Complaint'}
             </button>
           </div>

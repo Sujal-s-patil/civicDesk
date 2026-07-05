@@ -26,20 +26,28 @@ const makeStorage = (destDir) =>
     },
   });
 
-const fileFilter = (req, file, cb) => {
+const photoFileFilter = (req, file, cb) => {
   const allowed = ['image/jpeg', 'image/png', 'image/webp'];
+  if (allowed.includes(file.mimetype)) cb(null, true);
+  else cb(new Error('Only JPEG/PNG/WebP images allowed'), false);
+};
+
+const evidenceFileFilter = (req, file, cb) => {
+  const allowed = ['image/jpeg', 'image/png', 'image/webp',
+    'video/mp4', 'video/webm', 'video/quicktime', 'application/pdf',];
+
   if (allowed.includes(file.mimetype)) cb(null, true);
   else cb(new Error('Only JPEG/PNG/WebP images allowed'), false);
 };
 
 export const uploadPhoto = multer({
   storage: makeStorage(photoDir),
-  fileFilter,
+  photoFileFilter,
   limits: { fileSize: 5 * 1024 * 1024 }, // 5MB
 });
 
 export const uploadEvidence = multer({
   storage: makeStorage(evidenceDir),
-  fileFilter,
+  evidenceFileFilter,
   limits: { fileSize: 5 * 1024 * 1024 },
 });
