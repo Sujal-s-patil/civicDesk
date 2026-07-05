@@ -34,7 +34,7 @@ app.use(cors({
 app.use(cookieParser())
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
-app.use("trust proxy", 1)
+app.set("trust proxy", 1)
 
 app.use(globalLimiter)
 
