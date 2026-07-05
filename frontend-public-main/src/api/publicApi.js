@@ -14,6 +14,16 @@ export async function registerCitizen(userData) {
   });
 }
 
+export async function uploadProfilePhoto(photoFile) {
+  const formData = new FormData();
+  formData.append("photo", photoFile);
+
+  return request("/complaint/photo", {
+    method: "POST",
+    body: formData,
+  });
+}
+
 export async function createComplaint(payload) {
   return request('/complaint/create', {
     method: 'POST',

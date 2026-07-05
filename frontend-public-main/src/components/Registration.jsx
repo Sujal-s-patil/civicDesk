@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { registerCitizen } from '../api/publicApi.js';
+import { registerCitizen, uploadProfilePhoto } from '../api/publicApi.js';
 import ConfirmationModal from './common/ConfirmationModal.jsx';
 import ThemeToggle from './ThemeToggle.jsx';
 
@@ -77,6 +77,13 @@ const Registration = () => {
     }
 
     try {
+      let photoUrl;
+
+      if (formData.photo) {
+        const uploadResponse = await uploadProfilePhoto(formData.photo);
+        photoUrl = uploadResponse?.url;
+      }
+
       const dataToSend = {
         full_name: formData.full_name,
         aadhar_card: formData.aadhar_card,
@@ -86,6 +93,7 @@ const Registration = () => {
         city: formData.city,
         state: formData.state,
         password: formData.password,
+        ...(photoUrl ? { photo: photoUrl } : {}),
       };
 
       const data = await registerCitizen(dataToSend);

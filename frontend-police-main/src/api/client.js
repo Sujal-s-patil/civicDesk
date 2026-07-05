@@ -11,11 +11,11 @@ async function request(path, { body, method = 'GET', headers, ...options } = {})
     credentials: 'include',
     headers: {
       Accept: 'application/json',
-      'Content-Type': 'application/json',
+      ...(body === undefined ? {} : isFormData ? {} : { "Content-Type": 'application/json' }),
       ...headers,
     },
-    body: JSON.stringify(body),
-    ...options,
+    ...(body === undefined ? {} : { body: isFormData ? body : JSON.stringify(body) }),
+    ...rest,
   })
 
   if (response.status === 204) {
