@@ -14,6 +14,10 @@ export async function registerCitizen(userData) {
   });
 }
 
+export async function getCitizenProfile() {
+  return request('/citizen/profile');
+}
+
 export async function uploadProfilePhoto(photoFile) {
   const formData = new FormData();
   formData.append("photo", photoFile);
