@@ -45,6 +45,13 @@ export async function updateComplaintStatus(complaintId, status) {
   });
 }
 
+export async function updateComplaintSeverity(complaintId, assignedSeverity) {
+  return api.put('/complaint/severity', {
+    complaint_id: complaintId,
+    assigned_severity: assignedSeverity
+  });
+}
+
 export async function assignOfficer(complaintId, policeId) {
   return api.put('/police/assign', {
     police_id: policeId,

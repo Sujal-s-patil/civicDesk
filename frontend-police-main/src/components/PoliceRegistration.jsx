@@ -21,7 +21,11 @@ const PoliceRegistration = () => {
     speciality: '',
     description: '',
   });
+
   const [showBackConfirmation, setShowBackConfirmation] = useState(false);
+  const [isUploadingPhoto, setIsUploadingPhoto] = useState(false);
+  const [selectedPhotoName, setSelectedPhotoName] = useState('');
+
   const [isDarkMode, setIsDarkMode] = useState(() => {
     const savedTheme = localStorage.getItem('theme');
     if (savedTheme === 'dark') {
@@ -30,14 +34,18 @@ const PoliceRegistration = () => {
     }
     return false;
   });
+
   const backConfirmationRef = useRef(null);
   const navigate = useNavigate();
   const passwordMatch = formData.password === formData.confirmPassword;
 
   useEffect(() => {
     const handleClickOutside = (event) => {
-      if (backConfirmationRef.current && !backConfirmationRef.current.contains(event.target) &&
-        !event.target.closest('.back-button')) {
+      if (
+        backConfirmationRef.current &&
+        !backConfirmationRef.current.contains(event.target) &&
+        !event.target.closest('.back-button')
+      ) {
         setShowBackConfirmation(false);
       }
     };
@@ -52,6 +60,7 @@ const PoliceRegistration = () => {
   const toggleTheme = () => {
     const nextMode = !isDarkMode;
     setIsDarkMode(nextMode);
+
     if (nextMode) {
       document.body.classList.add('dark');
       localStorage.setItem('theme', 'dark');
@@ -63,13 +72,26 @@ const PoliceRegistration = () => {
 
   const handleChange = (e) => {
     const { name, value, files } = e.target;
+
     if (name === 'photo') {
-      setFormData({ ...formData, photo: files?.[0] || null });
-    } else if (name === 'aadharcardno' || name === 'phoneno') {
-      setFormData({ ...formData, [name]: value.replace(/\D/g, '') });
-    } else {
-      setFormData({ ...formData, [name]: value });
+      const selectedFile = files?.[0] || null;
+      setFormData((current) => ({ ...current, photo: selectedFile }));
+      setSelectedPhotoName(selectedFile ? selectedFile.name : '');
+      return;
     }
+
+    if (name === 'aadharcardno' || name === 'phoneno') {
+      setFormData((current) => ({
+        ...current,
+        [name]: value.replace(/\D/g, ''),
+      }));
+      return;
+    }
+
+    setFormData((current) => ({
+      ...current,
+      [name]: value,
+    }));
   };
 
   const isFormEmpty = () => {
@@ -90,29 +112,38 @@ const PoliceRegistration = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+
     if (!passwordMatch) {
       alert('Passwords do not match!');
       return;
     }
+
+    if (formData.aadharcardno.length !== 12) {
+      alert('Aadhar Card Number must be exactly 12 digits.');
+      return;
+    }
+
     if (formData.phoneno.length !== 10) {
       alert('Phone Number must be exactly 10 digits.');
       return;
     }
 
     try {
-      let photoUrl = null;
+      let photoUrl;
+
       if (formData.photo) {
-        const uploadResult = await uploadPolicePhoto(formData.photo);
-        photoUrl = uploadResult?.url || uploadResult?.data?.url || null;
+        setIsUploadingPhoto(true);
+
+        const uploadResponse = await uploadPolicePhoto(formData.photo);
+        photoUrl = uploadResponse?.url || uploadResponse?.data?.url;
+
         if (!photoUrl) {
-          alert('Photo upload failed. Please try again.');
-          return;
+          throw new Error('Photo upload failed. No photo URL returned.');
         }
       }
 
       const dataToSend = {
         police_id: formData.police_id,
-        photo: photoUrl,
         aadhar_card: formData.aadharcardno,
         password: formData.password,
         full_name: formData.fullName,
@@ -121,13 +152,15 @@ const PoliceRegistration = () => {
         address: formData.address,
         city: formData.city,
         state: formData.state,
-        blood_group: formData.blood_group === "" ? null : formData.blood_group,
+        blood_group: formData.blood_group || null,
         post: formData.post,
         speciality: formData.speciality,
         description: formData.description,
+        ...(photoUrl ? { photo: photoUrl } : {}),
       };
 
       const result = await registerPolice(dataToSend);
+
       if (result?.message || result?.success) {
         alert('Registration successful!');
         navigate('/');
@@ -137,6 +170,8 @@ const PoliceRegistration = () => {
     } catch (error) {
       console.error('Error during registration:', error);
       alert(getApiErrorMessage(error, 'An error occurred while submitting the form.'));
+    } finally {
+      setIsUploadingPhoto(false);
     }
   };
 
@@ -190,6 +225,11 @@ const PoliceRegistration = () => {
                 accept="image/*"
                 onChange={handleChange}
               />
+              {selectedPhotoName && (
+                <p className="text-sm text-slate-600 dark:text-slate-300">
+                  Selected: {selectedPhotoName}
+                </p>
+              )}
             </div>
             <div className="flex flex-col gap-4 sm:flex-row">
               <button
@@ -201,9 +241,10 @@ const PoliceRegistration = () => {
               </button>
               <button
                 type="submit"
-                className="rounded-3xl bg-emerald-600 px-6 py-3 text-base font-semibold text-white transition hover:bg-emerald-700"
+                disabled={isUploadingPhoto}
+                className="rounded-3xl bg-emerald-600 px-6 py-3 text-base font-semibold text-white transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-70"
               >
-                Register
+                {isUploadingPhoto ? 'Uploading photo...' : 'Register'}
               </button>
             </div>
           </form>
