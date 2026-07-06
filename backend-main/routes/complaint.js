@@ -5,7 +5,7 @@ import {
   createComplaintHandler,
   getComplaint,
   getCitizenComplaints,
-  lastComplaintId,
+  setComplaintSeverity,
   setComplaintStatus,
   addComment,
   getComments,
@@ -26,7 +26,7 @@ const complaintRouter = express.Router();
 complaintRouter.use(verifyToken);
 complaintRouter.get("/get", requireRole("police"), listComplaints);
 complaintRouter.get("/mine", requireRole("citizen"), getCitizenComplaints);
-complaintRouter.get("/last", requireRole("citizen", "police"), lastComplaintId);
+complaintRouter.put("/severity",requireRole("police"),setComplaintSeverity)
 complaintRouter.get("/:id", requireRole("citizen", "police"), getComplaint);
 complaintRouter.post("/create", requireRole("citizen"), validateSchema(complaintCreateSchema), createComplaintHandler);
 complaintRouter.put("/status", requireRole("police"), validateSchema(complaintStatusSchema), setComplaintStatus);

@@ -35,15 +35,21 @@ const complaintEvidenceCreateSchema = z.object({
   evidence_type: z.enum(["photo", "video", "document"]).default("photo").optional(),
   uploaded_at: z.string().regex(/^\d{4}-\d{2}-\d{2}(T.*)?$/, "Uploaded timestamp must be a valid ISO date-time").optional(),
 }).strict()
-.refine(
+  .refine(
     (data) => Boolean(data.uploaded_by_citizen_id || data.uploaded_by_police_id),
     { message: "Either uploaded_by_citizen_id or uploaded_by_police_id must be provided" }
-);
+  );
 
 const complaintStatusSchema = z.object({
   complaint_id: z.number().int().positive("Complaint ID must be a positive number"),
   status: z.enum(["Pending", "In Progress", "Resolved", "Closed"]),
 }).strict();
+
+const complaintSeveritySchema = z.object({
+  complaint_id: z.number().int().positive("Complaint id must be a positive number"),
+  assigned_severity: z.enum(["Low", "Medium", "High", "Critical"])
+}).strict()
+
 
 const complaintEvidenceUploadSchema = z.object({
   complaint_id: z.coerce.number().int().positive("Complaint ID must be a positive number"),
@@ -59,5 +65,6 @@ export {
   complaintAssignmentCreateSchema,
   complaintEvidenceCreateSchema,
   complaintStatusSchema,
-  complaintEvidenceUploadSchema
+  complaintEvidenceUploadSchema,
+  complaintSeveritySchema
 };

@@ -1,8 +1,8 @@
 import db from "../db/sql.js";
 
-export async function getActiveComplaints() {
+export async function getAllComplaints() {
   const [rows] = await db.query(
-    `SELECT * FROM complaints WHERE status != 'Closed'`
+    `SELECT * FROM complaints;`
   );
   return rows;
 }
@@ -10,14 +10,14 @@ export async function getActiveComplaints() {
 export async function createComplaint(data) {
   const {
     complainant_name, citizen_id, crime_type, crime_description,
-    crime_location, city, state, crime_date, status,
+    crime_location, city, state, crime_date, status, reported_severity
   } = data;
 
   const [result] = await db.query(
     `INSERT INTO complaints
-      (complainant_name, citizen_id, crime_type, crime_description, crime_location, city, state, crime_date, status)
+      (complainant_name, citizen_id, crime_type, crime_description, crime_location, city, state, crime_date, status,reported_severity)
      VALUES (?,?,?,?,?,?,?,?,?)`,
-    [complainant_name, citizen_id, crime_type, crime_description, crime_location ?? null, city ?? null, state ?? null, crime_date, status ?? 'Pending']
+    [complainant_name, citizen_id, crime_type, crime_description, crime_location ?? null, city ?? null, state ?? null, crime_date, status ?? 'Pending', reported_severity]
   );
   return result.insertId;
 }
@@ -35,17 +35,18 @@ export async function getComplaintsByCitizenId(citizenId) {
   return rows;
 }
 
-export async function getLastComplaintId() {
-  const [rows] = await db.query(`SELECT id FROM complaints ORDER BY id DESC LIMIT 1`);
-  return rows[0]?.id ?? null;
-}
-
 export async function updateComplaintStatus(complaint_id, status) {
   const [result] = await db.query(
     `UPDATE complaints SET status = ? WHERE id = ?`,
     [status, complaint_id]
   );
   return result.affectedRows;
+}
+
+export async function updateComplaintSeverity(complaint_id, assigned_severity) {
+  const [result] = await db.query(
+    `UPDATE complaints SET assigned_severity = ? WHERE id = ?`,
+    [assigned_severity, complaint_id])
 }
 
 export async function addComplaintComment(complaint_id, police_id, comment) {

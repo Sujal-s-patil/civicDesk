@@ -1,9 +1,9 @@
 import {
-    getActiveComplaints,
+    getAllComplaints,
     createComplaint,
     getComplaintById,
     getComplaintsByCitizenId,
-    getLastComplaintId,
+    updateComplaintSeverity,
     updateComplaintStatus,
     addComplaintComment,
     getCommentsByComplaintId,
@@ -13,7 +13,7 @@ import { createError } from "../utils/createError.js";
 
 export const listComplaints = async (req, res, next) => {
     try {
-        const rows = await getActiveComplaints();
+        const rows = await getAllComplaints();
         res.status(200).json(rows);
     } catch (error) {
         next(error);
@@ -55,16 +55,6 @@ export const getCitizenComplaints = async (req, res, next) => {
     }
 };
 
-export const lastComplaintId = async (req, res, next) => {
-    try {
-        const id = await getLastComplaintId();
-        res.status(200).json({ id });
-    } catch (error) {
-        next(error);
-    }
-};
-
-
 export const setComplaintStatus = async (req, res, next) => {
     try {
         const { complaint_id, status } = req.validatedData;
@@ -80,6 +70,17 @@ export const setComplaintStatus = async (req, res, next) => {
         next(error);
     }
 };
+
+export const setComplaintSeverity = async (req, res, next) => {
+    try {
+        const { complaint_id, assigned_severity } = req.validatedData;
+        const affected = await updateComplaintSeverity(complaint_id, assigned_severity)
+        if (affected === 0) throw createError("No complaint found with given ID", 404)
+        res.status(200).json({ message: "Severity updated successfully" })
+    } catch (error) {
+        next(error)
+    }
+}
 
 export const addComment = async (req, res, next) => {
     try {
