@@ -14,6 +14,7 @@ import {
   complaintCreateSchema,
   complaintCommentCreateSchema,
   complaintStatusSchema,
+  complaintSeveritySchema,
   complaintEvidenceUploadSchema,
 } from "../schemas/complaintSchema.js";
 import { uploadEvidence, uploadPhoto } from "../middlewares/upload.js";
@@ -26,7 +27,7 @@ const complaintRouter = express.Router();
 complaintRouter.use(verifyToken);
 complaintRouter.get("/get", requireRole("police"), listComplaints);
 complaintRouter.get("/mine", requireRole("citizen"), getCitizenComplaints);
-complaintRouter.put("/severity",requireRole("police"),setComplaintSeverity)
+complaintRouter.put("/severity", requireRole("police"), validateSchema(complaintSeveritySchema), setComplaintSeverity)
 complaintRouter.get("/:id", requireRole("citizen", "police"), getComplaint);
 complaintRouter.post("/create", requireRole("citizen"), validateSchema(complaintCreateSchema), createComplaintHandler);
 complaintRouter.put("/status", requireRole("police"), validateSchema(complaintStatusSchema), setComplaintStatus);
