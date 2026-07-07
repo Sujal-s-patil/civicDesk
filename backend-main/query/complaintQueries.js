@@ -46,7 +46,8 @@ export async function updateComplaintStatus(complaint_id, status) {
 export async function updateComplaintSeverity(complaint_id, assigned_severity) {
   const [result] = await db.query(
     `UPDATE complaints SET assigned_severity = ? WHERE id = ?`,
-    [assigned_severity, complaint_id])
+    [assigned_severity, complaint_id]);
+  return result.affectedRows;
 }
 
 export async function addComplaintComment(complaint_id, police_id, comment) {
