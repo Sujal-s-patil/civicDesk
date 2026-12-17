@@ -1,5 +1,4 @@
 import bcrypt from "bcrypt";
-import config from "../config/env.js"
 import { insertCitizen, findByAadhar } from "../query/citizenQueries.js"
 import { createError } from "../utils/createError.js"
 import { createToken } from "../utils/jwt.js"
@@ -9,7 +8,7 @@ const citizenRegister = async (req, res, next) => {
     try {
         const { password } = req.validatedData
         req.validatedData.password = await bcrypt.hash(password, 10)
-        const responce = await insertCitizen(req.validatedData)
+        await insertCitizen(req.validatedData)
         res.status(201).json({ success: true, message: "user created successfully" });
     } catch (error) {
         next(error);

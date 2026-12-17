@@ -22,18 +22,13 @@ const allowList = ["http://localhost:3001", "http://localhost:3002"];
 app.use(cors({
   credentials: true,
   origin: function (origin, callback) {
-    if (!origin) return callback(null, true);
-    if (allowList.includes(origin)) {
-      callback(null, true);
-    } else {
-      callback(createError("Not allowed by CORS", 403));
-    }
+    if (!origin || allowList.includes(origin)) return callback(null, true);
+    callback(createError("Not allowed by CORS", 403));
   }
 }));
 
 app.use(cookieParser())
 app.use(express.json());
-app.use(express.urlencoded({ extended: false }));
 app.set("trust proxy", 1)
 
 app.use(globalLimiter)
