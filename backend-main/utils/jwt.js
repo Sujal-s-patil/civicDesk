@@ -10,6 +10,6 @@ export function createToken(payload) {
 
 export function verifyJwtToken(token) {
     return jwt.verify(token, config.SECRET_KEY, {
-        algorithm: "HS256",
+        algorithms: ["HS256"],
     })
 }

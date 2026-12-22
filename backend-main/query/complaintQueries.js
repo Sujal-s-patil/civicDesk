@@ -16,7 +16,7 @@ export async function createComplaint(data) {
   const [result] = await db.query(
     `INSERT INTO complaints
       (complainant_name, citizen_id, crime_type, crime_description, crime_location, city, state, crime_date, status,reported_severity)
-     VALUES (?,?,?,?,?,?,?,?,?)`,
+     VALUES (?,?,?,?,?,?,?,?,?,?)`,
     [complainant_name, citizen_id, crime_type, crime_description, crime_location ?? null, city ?? null, state ?? null, crime_date, status ?? 'Pending', reported_severity]
   );
   return result.insertId;
