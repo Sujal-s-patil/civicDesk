@@ -3,7 +3,6 @@ import cors from "cors";
 import path from "path";
 import cookieParser from "cookie-parser"
 import { fileURLToPath } from "url";
-import config from "./config/env.js";
 import citizenRouter from "./routes/citizen.js";
 import criminalRouter from "./routes/criminal.js";
 import policeRouter from "./routes/police.js";
@@ -61,6 +60,5 @@ app.use((error, req, res, next) => {
   return res.status(statusCode).json({ success: false, message });
 });
 
-app.listen(config.PORT, "0.0.0.0", () => {
-  console.log("Server started on port", config.PORT);
-});
+
+export default app;
