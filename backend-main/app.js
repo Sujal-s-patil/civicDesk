@@ -1,6 +1,7 @@
 import express from "express";
 import cors from "cors";
 import path from "path";
+import config from "./config/env.js"
 import cookieParser from "cookie-parser"
 import { fileURLToPath } from "url";
 import citizenRouter from "./routes/citizen.js";
@@ -15,7 +16,7 @@ const __dirname = path.dirname(__filename);
 
 const app = express();
 
-const allowList = ["http://localhost:3001", "http://localhost:3002"];
+const allowList = config.CORS_ORIGINS;
 
 // middleware
 app.use(cors({
@@ -28,7 +29,6 @@ app.use(cors({
 
 app.use(cookieParser())
 app.use(express.json());
-app.set("trust proxy", 1)
 
 app.use(globalLimiter)
 

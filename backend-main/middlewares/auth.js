@@ -2,15 +2,13 @@ import { verifyJwtToken } from "../utils/jwt.js";
 import { createError } from "../utils/createError.js";
 
 export const verifyToken = (req, res, next) => {
+  const token = req.cookies?.token;
+  if (!token) return next(createError("Authentication token required", 401));
+
   try {
-    const token = req.cookies?.token
-    if (!token) {
-      throw createError("Authentication token required", 401);
-    }
-    
     req.user = verifyJwtToken(token);
     next();
-  } catch (error) {
+  } catch {
     next(createError("Invalid or expired token", 401));
   }
 };
